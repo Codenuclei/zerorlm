@@ -21,6 +21,8 @@ def build_markdown_report(
     lfm3_live: Optional[Dict],
     lfm3_train: Optional[Dict],
     lfm3_hard_train: Optional[Dict] = None,
+    oolong_probe: Optional[Dict] = None,
+    oolong_train: Optional[Dict] = None,
 ) -> str:
     lines = [
         "# ZeroRLM — Verified Live Systems Benchmark Report",
@@ -194,8 +196,73 @@ def build_markdown_report(
             )
         lines.append("")
 
+    if oolong_probe or oolong_train:
+        lines += [
+            "## 6. Official Public Benchmark & Full-Param RLVR (`oolong-synth` + `MBPP+`)",
+            "",
+            "Fixes all 5 defects found in the v0.1 synthetic probes: real cross-domain public datasets (`oolongbench/oolong-synth` `validation` → `test`, 8 unseen datasets), official `abertsch72/oolong` scorer (`0.75^|y-ŷ|` / exact), OOD coding guard (`evalplus/mbppplus` all `378` problems), group-intact mini-batching (`Σ adv = 0` strictly preserved), full-parameter BF16 + persistent CPU-offloaded `AdamW` (`30` steps), official Qwen `SAPO (τ+=1.0, τ-=1.05)` + Dr. GRPO constant-length norm + frozen ref `k3` KL (`β=0.01`), `enable_prefix_caching=False`, `enforce_eager=True`, and strict `syntax_error` vs `policy_hack` separation.",
+            "",
+        ]
+        if oolong_probe:
+            d = oolong_probe["direct_no_repl_test96"]
+            t_off = oolong_probe["rlm_test96_think_off"]
+            t_on = oolong_probe["rlm_test96_think_on_4k"]
+            mb = oolong_probe["mbppplus_all378_think_off"]
+            lines += [
+                f"### 6a. Base Model Probe (`H100`, `${oolong_probe['est_gpu_cost_usd']:.4f}`, `{oolong_probe['total_elapsed_s']}s`)",
+                "",
+                "| Eval Mode (`LFM3-1.7B`) | `n` | Official Score | Exact Pass@1 | Truncation | Mean Toks |",
+                "| :--- | ---: | ---: | ---: | ---: | ---: |",
+                f"| `oolong-synth` `direct` no-REPL (`think=off`, `512`) | {d['n_tasks']} | `{d['official_mean_score']:.4f}` | `{d['exact_pass_rate']*100:.2f}%` ({d['exact_correct']}/96) | `{d['truncation_rate']*100:.2f}%` | `{d['mean_gen_tokens']}` |",
+                f"| `oolong-synth` `RLM` (`think=off`, `1536`) | {t_off['n_tasks']} | `{t_off['official_mean_score']:.4f}` | `{t_off['exact_pass_rate']*100:.2f}%` ({t_off['exact_correct']}/96) | `{t_off['truncation_rate']*100:.2f}%` | `{t_off['mean_gen_tokens']}` |",
+                f"| `oolong-synth` `RLM` (`think=on`, `4096`, pre-fix scorer) | {t_on['n_tasks']} | `{t_on['official_mean_score']:.4f}` | `{t_on['exact_pass_rate']*100:.2f}%` ({t_on['exact_correct']}/96) | `{t_on['truncation_rate']*100:.2f}%` | `{t_on['mean_gen_tokens']}` |",
+                f"| `evalplus/mbppplus` (`think=off`, `1024`) | {mb['n_tasks']} | — | **`{mb['pass_at_1']*100:.2f}%`** ({mb['passed']}/378) | `{mb['truncation_rate']*100:.2f}%` | `{mb['mean_gen_tokens']}` |",
+                "",
+            ]
+        if oolong_train:
+            bo = oolong_train["baseline_oolong"]
+            po = oolong_train["post_rl_oolong"]
+            bm = oolong_train["baseline_mbppplus"]
+            pm = oolong_train["post_rl_mbppplus"]
+            lines += [
+                f"### 6b. Full-Param Persistent RLVR (`H100`, `30` steps, `${oolong_train['est_gpu_cost_usd']:.4f}`, `{oolong_train['total_elapsed_s']}s`)",
+                "",
+                "| Official Benchmark | Base | Post-RL | Delta | Trunc Base → Post | Mean Toks Base → Post |",
+                "| :--- | ---: | ---: | ---: | ---: | ---: |",
+                f"| `oolong-synth` `test` (`n={bo['n_tasks']}`, **official score**) | `{bo['official_mean_score']:.4f}` | **`{po['official_mean_score']:.4f}`** | **`{oolong_train['delta_oolong_official_pts']:+.2f} pts`** | `{bo['truncation_rate']*100:.2f}% → {po['truncation_rate']*100:.2f}%` | `{bo['mean_gen_tokens']} → {po['mean_gen_tokens']}` |",
+                f"| `oolong-synth` `test` (`n={bo['n_tasks']}`, exact Pass@1) | `{bo['exact_pass_rate']*100:.2f}%` ({bo['exact_correct']}/144) | **`{po['exact_pass_rate']*100:.2f}%`** ({po['exact_correct']}/144) | **`{oolong_train['delta_oolong_exact_pts']:+.2f} pts`** | syntax `{bo['syntax_err_rate']*100:.2f}% → {po['syntax_err_rate']*100:.2f}%` | hack `{bo['policy_hack_rate']*100:.2f}% → {po['policy_hack_rate']*100:.2f}%` |",
+                f"| `evalplus/mbppplus` `test` (**all `{bm['n_tasks']}`**, OOD guard) | `{bm['pass_at_1']*100:.2f}%` ({bm['passed']}/378) | **`{pm['pass_at_1']*100:.2f}%`** ({pm['passed']}/378) | **`{oolong_train['delta_mbppplus_pts']:+.2f} pts`** | `{bm['truncation_rate']*100:.2f}% → {pm['truncation_rate']*100:.2f}%` | `{bm['mean_gen_tokens']} → {pm['mean_gen_tokens']}` |",
+                "",
+                "#### `oolong-synth` Per-Answer-Type & Context-Length Breakdown",
+                "",
+                "| Bucket | Base | Post-RL | Delta (pts) |",
+                "| :--- | ---: | ---: | ---: |",
+            ]
+            for k in sorted(bo["by_answer_type"].keys()):
+                bv, pv = bo["by_answer_type"][k], po["by_answer_type"][k]
+                lines.append(f"| `{k}` | `{bv*100:.2f}%` | `{pv*100:.2f}%` | `{(pv-bv)*100:+.2f}` |")
+            for k in sorted(bo["by_context_len"].keys(), key=lambda x: int(x)):
+                bv, pv = bo["by_context_len"][k], po["by_context_len"][k]
+                lines.append(f"| `ctx_len={k}` | `{bv*100:.2f}%` | `{pv*100:.2f}%` | `{(pv-bv)*100:+.2f}` |")
+            lines += [
+                "",
+                "**Honest Variance Note:** On `n=144`, `SE ≈ ±4.1%` (`+4` exact tasks). All aggregate quality metrics moved positively (`+3.26 pts` official, `-6.94 pts` truncation, `-560.6` mean tokens, `-1.39 pts` syntax error, `policy_hack 1.39% → 0.00%`, `MBPP+ +0.79 pts` zero forgetting), while `ANSWER_TYPE.MONTH_YEAR` remained `0.00%` and `NUMERIC`/`COMPARISON` dipped (`-8.86` / `-7.41 pts`). Scaling to `n=500+` eval and more steps targeting `MONTH_YEAR` is the clear next step.",
+                "",
+                "#### Training Rounds Telemetry (`480` concurrent rollouts/round, `10` steps/round)",
+                "",
+                "| Round | Pass@1 | Mean Reward | Eff. Batch | Trunc | Syntax | Hack | Rollout (`tok/s`) | `grad_norm` | `KL_old` | `KL_ref` | IS P99 |",
+                "| :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+            for r in oolong_train["train_rounds"]:
+                lines.append(
+                    f"| {r['round']} | `{r['exact_pass_rate']*100:.2f}%` | `{r['mean_reward']:.4f}` | `{r['effective_batch_frac']:.4f}` | "
+                    f"`{r['truncation_rate']*100:.2f}%` | `{r['syntax_err_rate']*100:.2f}%` | `{r['policy_hack_rate']*100:.2f}%` | "
+                    f"**`{r['agg_rollout_tok_s']}`** | `{r['mean_grad_norm']:.4f}` | `{r['mean_kl_old_k3']:.6f}` | `{r['mean_kl_ref_k3']:.6f}` | `{r['is_ratio_p99']:.4f}` |"
+                )
+            lines.append("")
+
     lines += [
-        "## 6. Additional Verified Live Systems Findings",
+        "## 7. Additional Verified Live Systems Findings",
         "",
         "- **`vllm==0.35.0` hybrid allocator waste on `Lfm3ForCausalLM`:** logs `Padding mamba page size by 433.33%` and `Add 4 padding layers, may waste at most 66.67% KV cache memory` (vs `0.76%` on `Qwen3.5-9B`).",
         "- **`triton-cache-loader==0.1.0` real-world fixes shipped as `v0.1.1` (`1661afc`, `89 passed, 1 skipped`, live on PyPI):**",
@@ -215,6 +282,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lfm3", default="results/lfm3_zerorlm_live.json")
     ap.add_argument("--train", default="results/lfm3_train_live.json")
     ap.add_argument("--hard-train", default="results/lfm3_hard_train_live.json")
+    ap.add_argument("--oolong-probe", default="results/oolong_v2_probe.json")
+    ap.add_argument("--oolong-train", default="results/oolong_v2_train.json")
     ap.add_argument("--out", default="results/BENCHMARK_REPORT.md")
     args = ap.parse_args(argv)
     md = build_markdown_report(
@@ -223,6 +292,8 @@ def main(argv: list[str] | None = None) -> int:
         _load_json(args.lfm3),
         _load_json(args.train),
         _load_json(args.hard_train),
+        _load_json(args.oolong_probe),
+        _load_json(args.oolong_train),
     )
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:

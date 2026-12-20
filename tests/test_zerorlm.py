@@ -131,5 +131,37 @@ class TestPoolAndBudget(unittest.TestCase):
             self.assertGreater(int(t["expected"]), 0)
 
 
+class TestOolongScorer(unittest.TestCase):
+    def test_official_oolong_scoring_and_taxonomy(self) -> None:
+        from zerorlm.oolong_scorer import (
+            check_ast_policy,
+            exec_repl_safe,
+            extract_python_code,
+            score_mbpp_solution,
+            score_oolong_answer,
+        )
+        self.assertEqual(score_oolong_answer("Answer: 5", "[5]", "ANSWER_TYPE.NUMERIC"), (1.0, True))
+        sc, ex = score_oolong_answer("Answer: 7", "[5]", "ANSWER_TYPE.NUMERIC")
+        self.assertAlmostEqual(sc, 0.75 ** 2, places=9)
+        self.assertFalse(ex)
+        self.assertEqual(score_oolong_answer("Date: 06/29/2023", "datetime.date(2023, 6, 29)", "ANSWER_TYPE.DATE"), (1.0, True))
+        self.assertEqual(score_oolong_answer("2023-06-29", "datetime.date(2023, 6, 29)", "ANSWER_TYPE.DATE"), (1.0, True))
+        self.assertEqual(
+            score_oolong_answer("Answer: A is less common than B", "less common than", "ANSWER_TYPE.COMPARISON"),
+            (1.0, True),
+        )
+        self.assertEqual(score_oolong_answer("informal is more common", "less common", "ANSWER_TYPE.COMPARISON"), (0.0, False))
+        self.assertEqual(score_oolong_answer("Label: spam", "['spam']", "ANSWER_TYPE.LABEL"), (1.0, True))
+        self.assertEqual(score_oolong_answer("User: [76063]", "[76063]", "ANSWER_TYPE.USER"), (1.0, True))
+        self.assertEqual(check_ast_policy('x = "unterminated')[0], "syntax_error")
+        self.assertEqual(check_ast_policy("import os")[0], "policy_hack")
+        code = extract_python_code('<think>x</think>\n```python\nanswer["content"] = str(len(ctx.splitlines()))\nanswer["ready"] = True\n```')
+        res = exec_repl_safe("a\nb\nc", code)
+        self.assertEqual(res["status"], "ok")
+        self.assertEqual(res["content"], "3")
+        self.assertTrue(score_mbpp_solution("def f(x): return x + 1", ["assert f(2) == 3"])[0])
+        self.assertFalse(score_mbpp_solution("def f(x): return x - 1", ["assert f(2) == 3"])[0])
+
+
 if __name__ == "__main__":
     unittest.main()

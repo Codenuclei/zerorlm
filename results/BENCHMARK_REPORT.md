@@ -114,7 +114,55 @@ All numbers below were measured live on Modal GPUs/Sandboxes (zero synthetic est
 | 2 | `29.38%` | `0.2419` | `0.6500` | `0.3500` | `83.75%` | `6.46%` | **`7858.9`** | `0.000372` | `1.1004` | `0.0181` | `148.84` |
 | 3 | `32.29%` | `0.2679` | `0.7000` | `0.3000` | `80.00%` | `4.79%` | **`11943.1`** | `0.000369` | `1.1006` | `0.0158` | `108.84` |
 
-## 6. Additional Verified Live Systems Findings
+## 6. Official Public Benchmark & Full-Param RLVR (`oolong-synth` + `MBPP+`)
+
+Fixes all 5 defects found in the v0.1 synthetic probes: real cross-domain public datasets (`oolongbench/oolong-synth` `validation` → `test`, 8 unseen datasets), official `abertsch72/oolong` scorer (`0.75^|y-ŷ|` / exact), OOD coding guard (`evalplus/mbppplus` all `378` problems), group-intact mini-batching (`Σ adv = 0` strictly preserved), full-parameter BF16 + persistent CPU-offloaded `AdamW` (`30` steps), official Qwen `SAPO (τ+=1.0, τ-=1.05)` + Dr. GRPO constant-length norm + frozen ref `k3` KL (`β=0.01`), `enable_prefix_caching=False`, `enforce_eager=True`, and strict `syntax_error` vs `policy_hack` separation.
+
+### 6a. Base Model Probe (`H100`, `$0.4724`, `396.34s`)
+
+| Eval Mode (`LFM3-1.7B`) | `n` | Official Score | Exact Pass@1 | Truncation | Mean Toks |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `oolong-synth` `direct` no-REPL (`think=off`, `512`) | 96 | `0.0168` | `1.04%` (1/96) | `97.92%` | `507.1` |
+| `oolong-synth` `RLM` (`think=off`, `1536`) | 96 | `0.0312` | `3.12%` (3/96) | `98.96%` | `1534.1` |
+| `oolong-synth` `RLM` (`think=on`, `4096`, pre-fix scorer) | 96 | `0.2429` | `23.96%` (23/96) | `68.75%` | `3729.1` |
+| `evalplus/mbppplus` (`think=off`, `1024`) | 378 | — | **`68.52%`** (259/378) | `15.61%` | `332.5` |
+
+### 6b. Full-Param Persistent RLVR (`H100`, `30` steps, `$1.3997`, `1174.21s`)
+
+| Official Benchmark | Base | Post-RL | Delta | Trunc Base → Post | Mean Toks Base → Post |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `oolong-synth` `test` (`n=144`, **official score**) | `0.5265` | **`0.5591`** | **`+3.26 pts`** | `25.00% → 18.06%` | `3760.2 → 3199.6` |
+| `oolong-synth` `test` (`n=144`, exact Pass@1) | `51.39%` (74/144) | **`54.17%`** (78/144) | **`+2.78 pts`** | syntax `4.86% → 3.47%` | hack `1.39% → 0.00%` |
+| `evalplus/mbppplus` `test` (**all `378`**, OOD guard) | `69.58%` (263/378) | **`70.37%`** (266/378) | **`+0.79 pts`** | `14.29% → 14.29%` | `326.9 → 326.7` |
+
+#### `oolong-synth` Per-Answer-Type & Context-Length Breakdown
+
+| Bucket | Base | Post-RL | Delta (pts) |
+| :--- | ---: | ---: | ---: |
+| `ANSWER_TYPE.COMPARISON` | `66.67%` | `59.26%` | `-7.41` |
+| `ANSWER_TYPE.DATE` | `27.27%` | `45.45%` | `+18.18` |
+| `ANSWER_TYPE.LABEL` | `55.56%` | `62.96%` | `+7.40` |
+| `ANSWER_TYPE.MONTH_YEAR` | `0.00%` | `0.00%` | `+0.00` |
+| `ANSWER_TYPE.NUMERIC` | `76.22%` | `67.36%` | `-8.86` |
+| `ANSWER_TYPE.USER` | `65.38%` | `76.92%` | `+11.54` |
+| `ctx_len=1024` | `46.67%` | `50.44%` | `+3.77` |
+| `ctx_len=2048` | `48.08%` | `63.46%` | `+15.38` |
+| `ctx_len=4096` | `48.00%` | `34.25%` | `-13.75` |
+| `ctx_len=8192` | `63.41%` | `58.65%` | `-4.76` |
+| `ctx_len=16384` | `45.45%` | `54.55%` | `+9.10` |
+| `ctx_len=32768` | `70.00%` | `80.00%` | `+10.00` |
+
+**Honest Variance Note:** On `n=144`, `SE ≈ ±4.1%` (`+4` exact tasks). All aggregate quality metrics moved positively (`+3.26 pts` official, `-6.94 pts` truncation, `-560.6` mean tokens, `-1.39 pts` syntax error, `policy_hack 1.39% → 0.00%`, `MBPP+ +0.79 pts` zero forgetting), while `ANSWER_TYPE.MONTH_YEAR` remained `0.00%` and `NUMERIC`/`COMPARISON` dipped (`-8.86` / `-7.41 pts`). Scaling to `n=500+` eval and more steps targeting `MONTH_YEAR` is the clear next step.
+
+#### Training Rounds Telemetry (`480` concurrent rollouts/round, `10` steps/round)
+
+| Round | Pass@1 | Mean Reward | Eff. Batch | Trunc | Syntax | Hack | Rollout (`tok/s`) | `grad_norm` | `KL_old` | `KL_ref` | IS P99 |
+| :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | `50.83%` | `0.4008` | `0.9500` | `40.21%` | `7.71%` | `1.87%` | **`11428.4`** | `0.2231` | `0.002305` | `0.002349` | `1.2169` |
+| 2 | `59.38%` | `0.5521` | `0.9500` | `22.92%` | `4.79%` | `1.67%` | **`11149.0`** | `0.2024` | `0.000576` | `0.008456` | `1.1127` |
+| 3 | `56.25%` | `0.5126` | `0.9833` | `28.33%` | `3.96%` | `1.87%` | **`11438.7`** | `0.1561` | `0.000495` | `0.008989` | `1.1116` |
+
+## 7. Additional Verified Live Systems Findings
 
 - **`vllm==0.35.0` hybrid allocator waste on `Lfm3ForCausalLM`:** logs `Padding mamba page size by 433.33%` and `Add 4 padding layers, may waste at most 66.67% KV cache memory` (vs `0.76%` on `Qwen3.5-9B`).
 - **`triton-cache-loader==0.1.0` real-world fixes shipped as `v0.1.1` (`1661afc`, `89 passed, 1 skipped`, live on PyPI):**

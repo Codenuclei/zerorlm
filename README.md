@@ -4,30 +4,33 @@ Original, standalone systems lab for **zero-mismatch asynchronous RL** and **cos
 
 Full machine-verified report: [`results/BENCHMARK_REPORT.md`](results/BENCHMARK_REPORT.md) · Mistakes & systems log: [`LEARNINGS.md`](LEARNINGS.md).
 
-## Verified Live Modal Highlights (Dec 2026)
+## Verified Official Public Benchmark Results (`ZeroRLM v2`, H100 SXM5)
+
+Trained `LiquidAI/LFM3-1.7B` (**full-parameter BF16**, persistent CPU-offloaded `AdamW`, **30 optimizer steps**, group-intact `SAPO (τ+=1.0, τ-=1.05)` + Dr. GRPO constant-length denominator + frozen ref `k3` KL `β=0.01`, `enable_prefix_caching=False`, `enforce_eager=True`) strictly on **`oolongbench/oolong-synth` `validation`** (`spam`, `trec_coarse`) and evaluated on **strictly disjoint cross-domain `test`** (8 unseen datasets) + **all `378` `evalplus/mbppplus`** problems:
+
+| Official Benchmark | Base `LFM3-1.7B` | Post-RL (`30` steps) | Delta | Notes |
+| :--- | ---: | ---: | ---: | :--- |
+| **`oolongbench/oolong-synth` `test` (`n=144`, official `0.75^|y-ŷ|`)** | `0.5265` | **`0.5591`** | **`+3.26 pts`** | `direct` no-REPL probe = `0.0168` (`1.04%`) |
+| `oolongbench/oolong-synth` `test` (`n=144`, exact Pass@1) | `51.39%` (`74/144`) | **`54.17%`** (`78/144`) | **`+2.78 pts`** | trunc **`25.0% → 18.1%`**, len **`-560.6 tok`**, hack **`1.39% → 0.00%`** |
+| `oolongbench/oolong-synth` `32,768`-tok context | `70.0%` | **`80.0%`** | **`+10.0 pts`** | `MONTH_YEAR` stayed `0.00%` (follow-up target) |
+| **`evalplus/mbppplus` `test` (all `378`, OOD coding guard)** | `69.58%` (`263/378`) | **`70.37%`** (`266/378`) | **`+0.79 pts`** | **Zero catastrophic forgetting** (`syn 11→8`, `NameErr 28→25`) |
+
+- **Training health:** `95.0%–98.3%` active groups (`57/57/59` of `60`), `11,149–11,439 tok/s` eager rollouts, `grad_norm 0.223 → 0.156`, `KL_old 0.0023 → 0.0005`, `KL_ref 0.0023 → 0.0090`, `IS P99 1.217 → 1.112`.
+- **Saved checkpoint:** Modal Volume `zerorlm-artifacts:/artifacts/lfm3-1.7b-zerorlm-oolong-v2`.
+- **Honest variance note:** on `n=144`, `SE ≈ ±4.1%` (`+4` exact tasks); `DATE` (`+18.2`), `USER` (`+11.5`), and `LABEL` (`+7.4`) rose while `NUMERIC` (`-8.9`) and `COMPARISON` (`-7.4`) dipped.
+
+## Verified Systems & Infra Benchmarks (Dec 2026)
 
 | Benchmark | Hardware / Placement | Headline Result (Raw JSON Verified) | Est. Cost |
 | :--- | :--- | :--- | ---: |
 | Persistent JSONL REPL Pipe vs `sb.exec` | Modal Function → Sandbox (in-region, `n=20`) | **`32.3 ms` P50 / `33.3 ms` P99** vs `46.2 / 395.9 ms` (`sb.exec`) and `795.0 / 1111.3 ms` (cold) — **`24.62×` P50 / `11.89×` tighter P99** | `~$0.0002` |
 | Unconfounded vLLM vs PyTorch BF16 Parity | `L40S`, `vllm==0.35.0`, `LFM3-1.7B` | `cudagraph_vs_eager` (`KL=0.000162`, `max_abs=0.2412`) is **`8.1×` worse KL** than `cache_hit_vs_miss` (`KL=0.000020`) | `$0.0935` |
-| Wave-Batched Multi-Turn RLM vs Direct | `L40S`, `n=64`, `max_tokens=1024` | Direct `0.0%` (32 truncated > 15K tok) vs ZeroRLM **`78.12%`**, peak **`6,615.3 tok/s`** (`65.2×` vs `bs=1`) | *(incl. above)* |
-| Saturated Easy Suite RLVR (`needle_agg` + `kernel_spec`) | `L40S`, `n=64`, `max_tokens=2048` | `95.31% → 92.19%` (`-3.12 pts`; ceiling saturation, logged honestly) | `$0.1501` |
-| **Hard Non-Saturated RLVR (`kv_lru`, `moe_cap`, `async_rl`)** | **`H100 SXM5` + FA3**, `n=72` disjoint, `1,440` rollouts | **`30.56% → 34.72%` (`+4.16 pts`)**, trunc **`-9.72 pts`**, mean len **`-174.3 tok`**, peak **`11,943.1 tok/s`** (`kv_lru_sim`: `25.0% → 54.2%`, `async_rl_filter`: `62.5% → 45.8%`) | **`$0.6204`** |
+| Wave-Batched Multi-Turn RLM vs Direct (probe) | `L40S`, `n=64`, `max_tokens=1024` | Direct `0.0%` vs ZeroRLM **`78.12%`**, peak **`6,615.3 tok/s`** (`65.2×` vs `bs=1`) | *(incl. above)* |
+| v0.1 Synthetic RLVR Probes *(superseded by v2 above)* | `L40S` easy (`$0.15`) + `H100` hard (`$0.62`) | `95.3%→92.2%` / `30.6%→34.7%` (probe-grade only; bugs fixed in `oolong_rlvr.py`) | `$0.7705` |
+| **`ZeroRLM v2` Official Probe (`oolong` + `MBPP+`)** | **`H100 SXM5`**, `vllm==0.35.0` eager | Caught `DATE`/`COMPARISON` scorer bugs + `think=off` EOS break | `$0.4724` |
+| **`ZeroRLM v2` Full-Param RLVR (`oolong` + `MBPP+`)** | **`H100 SXM5`**, `30` steps, `1,440` rollouts | **`+3.26 pts` OOLONG, `-6.94 pts` trunc, `+0.79 pts` MBPP+** | **`$1.3997`** |
 
-Total live session spend (including failed debug probes & `triton-cache-loader` live repros): **`~$1.36`** out of the `$489.94` credit pool (`>99.7%` preserved for Project #2).
-
-## Architecture
-
-1. **Inference / Trainer ↔ Sampler Parity (`zerorlm/mismatch.py`)**: Exact per-token logprob drift, `diff 0` checks, Schulman `k3` KL, IS ratio diagnostics by staleness bin, and late-2026 estimators: **SAPO**, **CISPO**, **GSPO**, **Dr. GRPO**, **REINFORCE Zero**, **DDIS**, plus legacy clipped GRPO.
-2. **Hardened RLM REPL Sandbox (`zerorlm/sandbox.py`)**: Isolated subprocess Python REPL with `ctx` offloading, bounded `llm_batch` budgets, stdout cap, AST safety gate, deterministic SHA-256 JSONL replay, and anti-reward-hacking `answer` contract.
-3. **Async Warm-Pool Scheduler (`zerorlm/pool.py`)**: Pre-warmed worker pool, per-token policy version tagging, `max_staleness` masking, versioned KV-cache salt keys, and P50/P95/P99 + truncation-rate telemetry.
-4. **Procedural Systems Tasks (`zerorlm/tasks.py`, `zerorlm/hard_tasks.py`)**: Zero-leakage generators with locally verified deterministic oracles (`kv_lru_sim`, `moe_cap_sim`, `async_rl_filter`).
-5. **Live Modal Runners & Report Builder (`zerorlm/modal_bench.py`, `inregion_pipe_bench.py`, `lfm3_*.py`, `report.py`)**: Per-second cost-capped GPU/Sandbox experiments and reproducible Markdown report generation directly from raw JSON artifacts.
-
-## Saved Artifacts (Modal Volume `zerorlm-artifacts`)
-
-- `/lfm3-1.7b-zerorlm-baked` — offline-merged (`merge_and_unload()`) checkpoint from easy-suite run (`task-292`).
-- `/lfm3-1.7b-zerorlm-hard-baked` — offline-merged checkpoint from H100 FA3 hard 72-task RLVR run (`task-420`).
+Total cumulative live session spend (including all failed debug probes & `triton-cache-loader` live repros): **`~$3.23`** out of `$489.94` (**`~$486.71` / `99.3%` intact**).
 
 ## Local Verification & Report Regeneration (`$0.00`)
 
@@ -42,7 +45,8 @@ python3 -m zerorlm.report
 ```bash
 modal run zerorlm/inregion_pipe_bench.py
 modal run zerorlm/lfm3_rlm_bench.py
-modal run zerorlm/lfm3_hard_rlm_train.py
+modal run zerorlm/oolong_rlvr.py --mode probe --out results/oolong_v2_probe.json
+modal run zerorlm/oolong_rlvr.py --mode train --enable-thinking --out results/oolong_v2_train.json
 ```
 
-*(Note: `triton-cache-loader==0.1.1` fixed fork-safety and `triton==3.8.0` `CacheManager` subclass checks and is live on PyPI; Bug #3 — `ir.module` passed to `put()` during autotuning — is tracked for `v0.1.2`.)*
+*(Note: `triton-cache-loader==0.1.1` fixed fork-safety and `triton==3.8.0` `CacheManager` subclass checks and is live on PyPI; Bug #3 — `ir.module` passed to `put()` during autotuning — is tracked for `v0.1.2`. `SGLang` merged `Lfm3ForCausalLM` on `main` / `lmsysorg/sglang:dev-lfm3`, not yet on PyPI.)*

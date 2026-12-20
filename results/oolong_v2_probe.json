@@ -1,0 +1,690 @@
+{
+  "mode": "probe",
+  "model_id": "LiquidAI/LFM3-1.7B",
+  "gpu": "H100",
+  "enforce_eager": true,
+  "enable_prefix_caching": false,
+  "dataset_meta": {
+    "oolong_val_rows": 1300,
+    "oolong_val_datasets": [
+      "spam",
+      "trec_coarse"
+    ],
+    "oolong_val_lens": [
+      1024,
+      2048,
+      4096,
+      8192,
+      16384,
+      32768,
+      65536,
+      131072,
+      262144,
+      524288,
+      1048576,
+      2097152,
+      4194304
+    ],
+    "oolong_test_rows": 5200,
+    "oolong_test_datasets": [
+      "agnews",
+      "app_reviews",
+      "formality",
+      "imdb",
+      "metaphors",
+      "multinli",
+      "negation",
+      "yahoo"
+    ],
+    "oolong_test_lens": [
+      1024,
+      2048,
+      4096,
+      8192,
+      16384,
+      32768,
+      65536,
+      131072,
+      262144,
+      524288,
+      1048576,
+      2097152,
+      4194304
+    ],
+    "oolong_tasks": [
+      "TASK_TYPE.LEAST_FREQ",
+      "TASK_TYPE.MOST_FREQ",
+      "TASK_TYPE.NUMERIC_ONE_CLASS",
+      "TASK_TYPE.RELATIVE_FREQ",
+      "TASK_TYPE.REPRESENTED_N_TIMES",
+      "TASK_TYPE.SECOND_MOST_FREQ"
+    ],
+    "oolong_answer_types": [
+      "ANSWER_TYPE.COMPARISON",
+      "ANSWER_TYPE.DATE",
+      "ANSWER_TYPE.LABEL",
+      "ANSWER_TYPE.MONTH_YEAR",
+      "ANSWER_TYPE.NUMERIC",
+      "ANSWER_TYPE.USER"
+    ],
+    "mbppplus_rows": 378
+  },
+  "direct_no_repl_test96": {
+    "label": "base_direct_no_repl_think_off",
+    "n_tasks": 96,
+    "official_mean_score": 0.0168,
+    "exact_pass_rate": 0.0104,
+    "exact_correct": 1,
+    "truncation_rate": 0.9792,
+    "syntax_err_rate": 0.0,
+    "policy_hack_rate": 0.0,
+    "runtime_err_rate": 0.0,
+    "not_ready_rate": 0.0,
+    "status_counts": {
+      "ok": 81,
+      "prompt_truncated": 15
+    },
+    "mean_gen_tokens": 507.1,
+    "agg_decode_tok_s": 2739.8,
+    "elapsed_s": 17.77,
+    "by_answer_type": {
+      "ANSWER_TYPE.COMPARISON": 0.0,
+      "ANSWER_TYPE.DATE": 0.0,
+      "ANSWER_TYPE.LABEL": 0.0,
+      "ANSWER_TYPE.MONTH_YEAR": 0.0,
+      "ANSWER_TYPE.NUMERIC": 0.0384,
+      "ANSWER_TYPE.USER": 0.0625
+    },
+    "by_context_len": {
+      "1024": 0.0276,
+      "2048": 0.0556,
+      "4096": 0.0,
+      "8192": 0.0026,
+      "16384": 0.0,
+      "32768": 0.0068
+    },
+    "sample_failures": [
+      {
+        "id": 910090014,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "ok",
+        "trunc": true,
+        "pred": "5. Date: Dec 14, 2023 || User: 96059 || Instance: Google Drive The Google drive integration doesn't work right. When you",
+        "gold": "less common",
+        "err": "",
+        "toks": 512
+      },
+      {
+        "id": 210020017,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.DATE",
+        "status": "ok",
+        "trunc": false,
+        "pred": "Date: 06/29/2023",
+        "gold": "datetime.date(2023, 6, 29)",
+        "err": "",
+        "toks": 257
+      },
+      {
+        "id": 910090044,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.LABEL",
+        "status": "ok",
+        "trunc": true,
+        "pred": "Date: Apr 01, 2025 || User: 25249 || Instance: Turn off every X hours needed This is a nice app. Though i needed one tha",
+        "gold": "positive",
+        "err": "",
+        "toks": 512
+      },
+      {
+        "id": 410040022,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.MONTH_YEAR",
+        "status": "ok",
+        "trunc": true,
+        "pred": "4. Date: Jul 08, 2022 || User: 49473 || Instance: ...",
+        "gold": "February 2022",
+        "err": "",
+        "toks": 512
+      },
+      {
+        "id": 410040011,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.NUMERIC",
+        "status": "ok",
+        "trunc": true,
+        "pred": "Date: Apr 25, 2022 || User: 99818 || Instance: Not a single shopping may commonly be searching for or buying goods or se",
+        "gold": "12",
+        "err": "",
+        "toks": 512
+      },
+      {
+        "id": 810080005,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.USER",
+        "status": "ok",
+        "trunc": true,
+        "pred": "Wait, we have 10 lines? Let's count them again. The prompt says \"The following lines contain 10 pairs of sentences, one ",
+        "gold": "44106",
+        "err": "",
+        "toks": 512
+      },
+      {
+        "id": 511050037,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "ok",
+        "trunc": true,
+        "pred": "10. Date: Mar 18, 2022 || User: 28207 || Instance: Got a lot of debts, Im drowning in it.? help pls. I cant live my norm",
+        "gold": "less common than",
+        "err": "",
+        "toks": 512
+      },
+      {
+        "id": 611060016,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.DATE",
+        "status": "ok",
+        "trunc": true,
+        "pred": "26. Date: Sep 01, 2022 || ...",
+        "gold": "datetime.date(2025, 1, 25)",
+        "err": "",
+        "toks": 512
+      },
+      {
+        "id": 911090045,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.LABEL",
+        "status": "ok",
+        "trunc": true,
+        "pred": "10. Date: Oct 02, 2024 || User: 92229 || Instance: Good idea but",
+        "gold": "negative",
+        "err": "",
+        "toks": 512
+      },
+      {
+        "id": 211020033,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.MONTH_YEAR",
+        "status": "ok",
+        "trunc": true,
+        "pred": "We have four entries with distinct months: Aug 2023, Feb 2025,",
+        "gold": "August 2022",
+        "err": "",
+        "toks": 512
+      }
+    ]
+  },
+  "rlm_test96_think_off": {
+    "label": "base_rlm_test96_think_off",
+    "n_tasks": 96,
+    "official_mean_score": 0.0312,
+    "exact_pass_rate": 0.0312,
+    "exact_correct": 3,
+    "truncation_rate": 0.9896,
+    "syntax_err_rate": 0.2812,
+    "policy_hack_rate": 0.0,
+    "runtime_err_rate": 0.1458,
+    "not_ready_rate": 0.5417,
+    "status_counts": {
+      "syntax_error": 27,
+      "runtime_error": 14,
+      "not_ready": 28,
+      "no_code": 24,
+      "ok": 3
+    },
+    "mean_gen_tokens": 1534.1,
+    "agg_decode_tok_s": 4063.1,
+    "elapsed_s": 36.25,
+    "by_answer_type": {
+      "ANSWER_TYPE.COMPARISON": 0.0,
+      "ANSWER_TYPE.DATE": 0.0,
+      "ANSWER_TYPE.LABEL": 0.0588,
+      "ANSWER_TYPE.MONTH_YEAR": 0.0,
+      "ANSWER_TYPE.NUMERIC": 0.0,
+      "ANSWER_TYPE.USER": 0.125
+    },
+    "by_context_len": {
+      "1024": 0.0,
+      "2048": 0.0,
+      "4096": 0.0,
+      "8192": 0.0625,
+      "16384": 0.0667,
+      "32768": 0.0909
+    },
+    "sample_failures": [
+      {
+        "id": 910090014,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "less common",
+        "err": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+        "toks": 1536
+      },
+      {
+        "id": 210020017,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.DATE",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "datetime.date(2023, 6, 29)",
+        "err": "invalid syntax",
+        "toks": 1536
+      },
+      {
+        "id": 910090044,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.LABEL",
+        "status": "runtime_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "positive",
+        "err": "IndexError: list index out of range",
+        "toks": 1536
+      },
+      {
+        "id": 410040022,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.MONTH_YEAR",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "February 2022",
+        "err": "unterminated string literal (detected at line 6)",
+        "toks": 1536
+      },
+      {
+        "id": 410040011,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.NUMERIC",
+        "status": "not_ready",
+        "trunc": true,
+        "pred": "",
+        "gold": "12",
+        "err": "answer_not_ready",
+        "toks": 1536
+      },
+      {
+        "id": 810080005,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.USER",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "44106",
+        "err": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+        "toks": 1536
+      },
+      {
+        "id": 511050037,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "no_code",
+        "trunc": true,
+        "pred": "",
+        "gold": "less common than",
+        "err": "no_code",
+        "toks": 1536
+      },
+      {
+        "id": 611060016,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.DATE",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "datetime.date(2025, 1, 25)",
+        "err": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+        "toks": 1536
+      },
+      {
+        "id": 911090045,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.LABEL",
+        "status": "no_code",
+        "trunc": true,
+        "pred": "",
+        "gold": "negative",
+        "err": "no_code",
+        "toks": 1536
+      },
+      {
+        "id": 211020033,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.MONTH_YEAR",
+        "status": "no_code",
+        "trunc": true,
+        "pred": "",
+        "gold": "August 2022",
+        "err": "no_code",
+        "toks": 1536
+      }
+    ]
+  },
+  "rlm_test96_think_on_4k": {
+    "label": "base_rlm_test96_think_on_4k",
+    "n_tasks": 96,
+    "official_mean_score": 0.2429,
+    "exact_pass_rate": 0.2396,
+    "exact_correct": 23,
+    "truncation_rate": 0.6875,
+    "syntax_err_rate": 0.1042,
+    "policy_hack_rate": 0.0208,
+    "runtime_err_rate": 0.1771,
+    "not_ready_rate": 0.2083,
+    "status_counts": {
+      "syntax_error": 10,
+      "runtime_error": 17,
+      "not_ready": 14,
+      "ok": 47,
+      "no_code": 6,
+      "policy_hack": 2
+    },
+    "mean_gen_tokens": 3729.1,
+    "agg_decode_tok_s": 3789.7,
+    "elapsed_s": 94.46,
+    "by_answer_type": {
+      "ANSWER_TYPE.COMPARISON": 0.0,
+      "ANSWER_TYPE.DATE": 0.0,
+      "ANSWER_TYPE.LABEL": 0.4118,
+      "ANSWER_TYPE.MONTH_YEAR": 0.0,
+      "ANSWER_TYPE.NUMERIC": 0.5823,
+      "ANSWER_TYPE.USER": 0.4375
+    },
+    "by_context_len": {
+      "1024": 0.2222,
+      "2048": 0.2778,
+      "4096": 0.1111,
+      "8192": 0.3323,
+      "16384": 0.2667,
+      "32768": 0.2727
+    },
+    "sample_failures": [
+      {
+        "id": 910090014,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "less common",
+        "err": "unterminated string literal (detected at line 3)",
+        "toks": 4096
+      },
+      {
+        "id": 210020017,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.DATE",
+        "status": "runtime_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "datetime.date(2023, 6, 29)",
+        "err": "IndexError: no such group",
+        "toks": 4096
+      },
+      {
+        "id": 910090044,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.LABEL",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "positive",
+        "err": "unterminated string literal (detected at line 5)",
+        "toks": 4096
+      },
+      {
+        "id": 410040022,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.MONTH_YEAR",
+        "status": "not_ready",
+        "trunc": true,
+        "pred": "",
+        "gold": "February 2022",
+        "err": "answer_not_ready",
+        "toks": 4096
+      },
+      {
+        "id": 511050037,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "ok",
+        "trunc": false,
+        "pred": "Answer: Politics & Government is less common than Computers & Internet",
+        "gold": "less common than",
+        "err": "",
+        "toks": 2779
+      },
+      {
+        "id": 611060016,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.DATE",
+        "status": "ok",
+        "trunc": true,
+        "pred": "Date: Unknown",
+        "gold": "datetime.date(2025, 1, 25)",
+        "err": "",
+        "toks": 4096
+      },
+      {
+        "id": 911090045,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.LABEL",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "negative",
+        "err": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+        "toks": 4096
+      },
+      {
+        "id": 211020033,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.MONTH_YEAR",
+        "status": "runtime_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "August 2022",
+        "err": "ValueError: too many values to unpack (expected 2)",
+        "toks": 4096
+      },
+      {
+        "id": 612060023,
+        "ctx_len": 4096,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "ok",
+        "trunc": true,
+        "pred": "informal is more common",
+        "gold": "less common",
+        "err": "",
+        "toks": 4096
+      },
+      {
+        "id": 812080043,
+        "ctx_len": 4096,
+        "atype": "ANSWER_TYPE.DATE",
+        "status": "ok",
+        "trunc": true,
+        "pred": "Date: 00/00/0000",
+        "gold": "datetime.date(2024, 11, 12)",
+        "err": "",
+        "toks": 4096
+      }
+    ]
+  },
+  "rlm_val64_think_off": {
+    "label": "base_rlm_val64_think_off",
+    "n_tasks": 64,
+    "official_mean_score": 0.0469,
+    "exact_pass_rate": 0.0469,
+    "exact_correct": 3,
+    "truncation_rate": 0.9375,
+    "syntax_err_rate": 0.2031,
+    "policy_hack_rate": 0.0,
+    "runtime_err_rate": 0.2031,
+    "not_ready_rate": 0.5,
+    "status_counts": {
+      "syntax_error": 13,
+      "not_ready": 23,
+      "no_code": 9,
+      "runtime_error": 13,
+      "ok": 6
+    },
+    "mean_gen_tokens": 1506.2,
+    "agg_decode_tok_s": 2852.9,
+    "elapsed_s": 33.79,
+    "by_answer_type": {
+      "ANSWER_TYPE.COMPARISON": 0.0,
+      "ANSWER_TYPE.DATE": 0.0,
+      "ANSWER_TYPE.LABEL": 0.0,
+      "ANSWER_TYPE.MONTH_YEAR": 0.0,
+      "ANSWER_TYPE.NUMERIC": 0.0714,
+      "ANSWER_TYPE.USER": 0.1429
+    },
+    "by_context_len": {
+      "1024": 0.0714,
+      "2048": 0.0,
+      "4096": 0.0,
+      "8192": 0.1111,
+      "16384": 0.125,
+      "32768": 0.0
+    },
+    "sample_failures": [
+      {
+        "id": 10000027,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "more common than",
+        "err": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+        "toks": 1536
+      },
+      {
+        "id": 10000024,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.LABEL",
+        "status": "not_ready",
+        "trunc": true,
+        "pred": "",
+        "gold": "description and abstract concept",
+        "err": "answer_not_ready",
+        "toks": 1536
+      },
+      {
+        "id": 110010047,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.MONTH_YEAR",
+        "status": "no_code",
+        "trunc": true,
+        "pred": "",
+        "gold": "May 2022",
+        "err": "no_code",
+        "toks": 1536
+      },
+      {
+        "id": 110010020,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.NUMERIC",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "1",
+        "err": "invalid character '\u00a3' (U+00A3)",
+        "toks": 1536
+      },
+      {
+        "id": 110010012,
+        "ctx_len": 1024,
+        "atype": "ANSWER_TYPE.USER",
+        "status": "no_code",
+        "trunc": true,
+        "pred": "",
+        "gold": "76063",
+        "err": "no_code",
+        "toks": 1536
+      },
+      {
+        "id": 11000009,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "no_code",
+        "trunc": true,
+        "pred": "",
+        "gold": "less common than",
+        "err": "no_code",
+        "toks": 1536
+      },
+      {
+        "id": 111010047,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.LABEL",
+        "status": "not_ready",
+        "trunc": true,
+        "pred": "",
+        "gold": "ham",
+        "err": "answer_not_ready",
+        "toks": 1536
+      },
+      {
+        "id": 111010039,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.NUMERIC",
+        "status": "syntax_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "9",
+        "err": "leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+        "toks": 1536
+      },
+      {
+        "id": 111010033,
+        "ctx_len": 2048,
+        "atype": "ANSWER_TYPE.USER",
+        "status": "runtime_error",
+        "trunc": true,
+        "pred": "",
+        "gold": "39230",
+        "err": "NameError: name 'most_common_user' is not defined",
+        "toks": 1536
+      },
+      {
+        "id": 12000020,
+        "ctx_len": 4096,
+        "atype": "ANSWER_TYPE.COMPARISON",
+        "status": "not_ready",
+        "trunc": true,
+        "pred": "",
+        "gold": "less common than",
+        "err": "answer_not_ready",
+        "toks": 1536
+      }
+    ]
+  },
+  "mbppplus_all378_think_off": {
+    "label": "base_mbppplus_all378_think_off",
+    "n_tasks": 378,
+    "pass_at_1": 0.6852,
+    "passed": 259,
+    "truncation_rate": 0.1561,
+    "mean_gen_tokens": 332.5,
+    "agg_decode_tok_s": 4996.5,
+    "elapsed_s": 25.16,
+    "error_breakdown": {
+      "no_code": 49,
+      "NameError": 29,
+      "AssertionError": 25,
+      "TypeError": 9,
+      "syntax_error": 6,
+      "policy_hack": 1
+    }
+  },
+  "total_elapsed_s": 396.34,
+  "est_gpu_cost_usd": 0.4724
+}
