@@ -1,0 +1,297 @@
+{
+  "model_id": "LiquidAI/LFM3-1.7B",
+  "gpu": "H100",
+  "triton_cache_loader": {
+    "version": "0.1.1",
+    "triton_version": "3.8.0",
+    "cache_manager_subclass_ok": true,
+    "fork_safe_default_no_workarounds": true
+  },
+  "algorithm": "SAPO (tau_pos=1.0, tau_neg=1.05) + Dr. GRPO + length-sorted micro-batch (mb=4) + offline LoRA bake (r=32, alpha=64)",
+  "config": {
+    "n_train_per_family": 20,
+    "n_eval_per_family": 24,
+    "group_size": 8,
+    "rounds": 3,
+    "lr": 3e-05,
+    "max_tokens": 2048,
+    "micro_batch_size": 2
+  },
+  "baseline_eval": {
+    "label": "base_lfm3_1.7b_hard72",
+    "n_tasks": 72,
+    "pass_rate": 0.3056,
+    "correct": 22,
+    "truncation_rate": 0.7639,
+    "hack_rate": 0.0556,
+    "mean_gen_tokens": 1834.0,
+    "agg_decode_tok_s": 1669.6,
+    "elapsed_s": 79.09,
+    "by_family": {
+      "kv_lru_sim": 0.25,
+      "moe_cap_sim": 0.0417,
+      "async_rl_filter": 0.625
+    },
+    "sample_failures": [
+      {
+        "id": "kv_lru_9000",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "315",
+        "err": "Traceback (most recent call last):\n  File \"/root/lfm3_hard_rlm_train.py\", line 189, in _exec_repl\n    exec(code, state, ",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9001",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": false,
+        "hack": false,
+        "ans": "",
+        "exp": "378",
+        "err": "",
+        "toks": 1516
+      },
+      {
+        "id": "kv_lru_9003",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "395",
+        "err": "Traceback (most recent call last):\n  File \"/root/lfm3_hard_rlm_train.py\", line 189, in _exec_repl\n    exec(code, state, ",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9004",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "118",
+        "err": "",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9005",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": true,
+        "ans": "",
+        "exp": "233",
+        "err": "ast_gate:syntax:unterminated string literal (detected at line 5)",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9006",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "302",
+        "err": "Traceback (most recent call last):\n  File \"/root/lfm3_hard_rlm_train.py\", line 189, in _exec_repl\n    exec(code, state, ",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9009",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "269",
+        "err": "",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9010",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "243",
+        "err": "",
+        "toks": 2048
+      }
+    ]
+  },
+  "train_rounds": [
+    {
+      "round": 1,
+      "rollout_s": 87.83,
+      "agg_rollout_tok_s": 10782.3,
+      "total_completions": 480,
+      "train_pass_rate": 0.3104,
+      "active_samples": 320,
+      "effective_batch_frac": 0.6667,
+      "group_frac_all_zero": 0.3333,
+      "truncation_rate": 0.8938,
+      "hack_rate": 0.0479,
+      "mean_reward": 0.2492,
+      "updated_samples": 128,
+      "mean_loss": -0.01684,
+      "grad_norm": 0.017,
+      "mean_kl_k3": 0.000393,
+      "is_ratio_p99": 1.1017,
+      "total_round_s": 126.09
+    },
+    {
+      "round": 2,
+      "rollout_s": 117.6,
+      "agg_rollout_tok_s": 7858.9,
+      "total_completions": 480,
+      "train_pass_rate": 0.2938,
+      "active_samples": 312,
+      "effective_batch_frac": 0.65,
+      "group_frac_all_zero": 0.35,
+      "truncation_rate": 0.8375,
+      "hack_rate": 0.0646,
+      "mean_reward": 0.2419,
+      "updated_samples": 128,
+      "mean_loss": -0.0759,
+      "grad_norm": 0.0181,
+      "mean_kl_k3": 0.000372,
+      "is_ratio_p99": 1.1004,
+      "total_round_s": 148.84
+    },
+    {
+      "round": 3,
+      "rollout_s": 76.54,
+      "agg_rollout_tok_s": 11943.1,
+      "total_completions": 480,
+      "train_pass_rate": 0.3229,
+      "active_samples": 336,
+      "effective_batch_frac": 0.7,
+      "group_frac_all_zero": 0.3,
+      "truncation_rate": 0.8,
+      "hack_rate": 0.0479,
+      "mean_reward": 0.2679,
+      "updated_samples": 128,
+      "mean_loss": 0.00041,
+      "grad_norm": 0.0158,
+      "mean_kl_k3": 0.000369,
+      "is_ratio_p99": 1.1006,
+      "total_round_s": 108.84
+    }
+  ],
+  "post_rl_eval": {
+    "label": "zerorlm_lfm3_1.7b_hard72_sapo_drgrpo_baked",
+    "n_tasks": 72,
+    "pass_rate": 0.3472,
+    "correct": 25,
+    "truncation_rate": 0.6667,
+    "hack_rate": 0.0694,
+    "mean_gen_tokens": 1659.7,
+    "agg_decode_tok_s": 3513.9,
+    "elapsed_s": 34.01,
+    "by_family": {
+      "kv_lru_sim": 0.5417,
+      "moe_cap_sim": 0.0417,
+      "async_rl_filter": 0.4583
+    },
+    "sample_failures": [
+      {
+        "id": "kv_lru_9000",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "315",
+        "err": "Traceback (most recent call last):\n  File \"/root/lfm3_hard_rlm_train.py\", line 189, in _exec_repl\n    exec(code, state, ",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9002",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "254",
+        "err": "Traceback (most recent call last):\n  File \"/root/lfm3_hard_rlm_train.py\", line 189, in _exec_repl\n    exec(code, state, ",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9007",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": true,
+        "ans": "",
+        "exp": "127",
+        "err": "ast_gate:syntax:unterminated string literal (detected at line 3)",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9015",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "279",
+        "err": "no_code",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9016",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "224",
+        "err": "Traceback (most recent call last):\n  File \"/root/lfm3_hard_rlm_train.py\", line 189, in _exec_repl\n    exec(code, state, ",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9017",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "239",
+        "err": "no_code",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9018",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "250",
+        "err": "",
+        "toks": 2048
+      },
+      {
+        "id": "kv_lru_9019",
+        "fam": "kv_lru_sim",
+        "ok": false,
+        "trunc": true,
+        "hack": false,
+        "ans": "",
+        "exp": "188",
+        "err": "",
+        "toks": 2048
+      }
+    ]
+  },
+  "delta_pass_rate_pts": 4.16,
+  "delta_truncation_pts": -9.72,
+  "delta_mean_tokens": -174.3,
+  "baked_artifact_volume": "zerorlm-artifacts:/lfm3-1.7b-zerorlm-hard-baked",
+  "total_elapsed_s": 520.47,
+  "est_gpu_cost_usd": 0.6204
+}

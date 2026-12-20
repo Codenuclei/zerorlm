@@ -1,0 +1,32 @@
+{
+  "placement": "in-region (Modal Function -> Modal Sandbox)",
+  "n_turns": 20,
+  "cold_create": {
+    "ok": 12,
+    "errors": 0,
+    "p50_ms": 795.0,
+    "p95_ms": 1082.1,
+    "p99_ms": 1111.3
+  },
+  "warm_sb_exec": {
+    "boot_ms": 28.5,
+    "ok": 20,
+    "errors": 0,
+    "p50_ms": 46.2,
+    "p95_ms": 264.1,
+    "p99_ms": 395.9
+  },
+  "persistent_repl_pipe": {
+    "boot_ms": 389.6,
+    "ok": 20,
+    "errors": 0,
+    "err": null,
+    "p50_ms": 32.3,
+    "p95_ms": 33.2,
+    "p99_ms": 33.3,
+    "inner_exec_p50_ms": 0.19
+  },
+  "speedup_pipe_vs_cold_x": 24.62,
+  "speedup_pipe_vs_warm_exec_x": 1.43,
+  "total_elapsed_s": 12.45
+}

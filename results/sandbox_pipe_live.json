@@ -1,0 +1,32 @@
+{
+  "n_turns": 12,
+  "cold_create": {
+    "ok": 12,
+    "errors": 0,
+    "p50_ms": 1134.9,
+    "p95_ms": 1645.5,
+    "p99_ms": 1933.1
+  },
+  "warm_sb_exec": {
+    "boot_ms": 321.8,
+    "ok": 12,
+    "errors": 0,
+    "p50_ms": 659.2,
+    "p95_ms": 1227.2,
+    "p99_ms": 1662.0
+  },
+  "persistent_repl_pipe": {
+    "boot_ms": 1961.2,
+    "ok": 12,
+    "errors": 0,
+    "err": null,
+    "p50_ms": 195.6,
+    "p95_ms": 364.0,
+    "p99_ms": 391.3,
+    "inner_exec_p50_ms": 0.302
+  },
+  "speedup_pipe_vs_cold_x": 5.8,
+  "speedup_pipe_vs_warm_exec_x": 3.37,
+  "total_elapsed_s": 33.88,
+  "est_cost_usd": 0.00058
+}

@@ -1,0 +1,14 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "zerorlm"
+version = "0.1.0"
+description = "Original zero-mismatch async RL and hardened persistent-REPL RLM systems lab."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["zerorlm"]
