@@ -162,6 +162,34 @@ Fixes all 5 defects found in the v0.1 synthetic probes: real cross-domain public
 | 2 | `59.38%` | `0.5521` | `0.9500` | `22.92%` | `4.79%` | `1.67%` | **`11149.0`** | `0.2024` | `0.000576` | `0.008456` | `1.1127` |
 | 3 | `56.25%` | `0.5126` | `0.9833` | `28.33%` | `3.96%` | `1.87%` | **`11438.7`** | `0.1561` | `0.000495` | `0.008989` | `1.1116` |
 
+### 6c. Difficulty-Weighted Full-Param RLVR v3 (`H100`, `$3.75`, `3,145.95s`)
+
+Trained from the v2 checkpoint on eligible `oolong-synth` validation rows (`spam` + `trec_coarse`, context ≤65,536 tokens), with 2× sampling for `MONTH_YEAR`, `DATE`, and `COMPARISON`. The held-out test split was used only for evaluation. Six rounds of `72 prompts × G=8` produced `3,456` on-policy rollouts and `70` persistent CPU-offloaded AdamW optimizer steps (`lr=2.5e-6`, frozen base KL reference `β=0.015`).
+
+#### Apples-to-Apples Cross-Domain Eval (`oolong-synth` test, `n=300`)
+
+| Metric | Base Turn-1 | v3 Turn-1 | Delta | Base Turn-2 | v3 Turn-2 | Delta |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Official score | `0.5325` | **`0.6418`** | **`+10.93 pts`** | `0.6558` | **`0.7295`** | **`+7.37 pts`** |
+| Exact Pass@1 | `52.00%` (156/300) | **`62.00%`** (186/300) | **`+10.00 pts`** | `64.33%` (193/300) | **`70.67%`** (212/300) | **`+6.34 pts`** |
+| Turn-2 retries / fixed-to-exact | — | — | — | `87 / 37` | `65 / 26` | — |
+
+Turn-2 retries only execution/format failures and uses an isolated REPL with traceback feedback; it does not retry incorrect executable answers. Approximate exact-rate standard error at `n=300` is `±2.8` percentage points.
+
+#### Fixed v2 Subset and OOD Coding Guard
+
+| Exact v2 `oolong-synth` test subset (`n=144`) | v3 Turn-1 | v3 Turn-2 |
+| :--- | ---: | ---: |
+| Official score / exact Pass@1 | `0.5760` / `56.25%` (81/144) | `0.6663` / `65.28%` (94/144) |
+
+| OOD coding guard | Base | v3 | Delta |
+| :--- | ---: | ---: | ---: |
+| `evalplus/mbppplus` test (all `378`) | `70.11%` (265/378) | **`70.11%`** (265/378) | `0.00 pts` |
+
+The v2-subset v3 scores use the corrected `MONTH_YEAR` scorer. The n=300 base-versus-v3 comparison above uses that same scorer for both checkpoints.
+
+Checkpoint: `zerorlm-artifacts:/artifacts/lfm3-1.7b-zerorlm-oolong-v3`.
+
 ## 7. Additional Verified Live Systems Findings
 
 - **`vllm==0.35.0` hybrid allocator waste on `Lfm3ForCausalLM`:** logs `Padding mamba page size by 433.33%` and `Add 4 padding layers, may waste at most 66.67% KV cache memory` (vs `0.76%` on `Qwen3.5-9B`).

@@ -4,6 +4,20 @@ Original, standalone systems lab for **zero-mismatch asynchronous RL** and **cos
 
 Full machine-verified report: [`results/BENCHMARK_REPORT.md`](results/BENCHMARK_REPORT.md) · Mistakes & systems log: [`LEARNINGS.md`](LEARNINGS.md).
 
+## Verified OOLONG v3 Difficulty-Weighted RLVR (`H100`)
+
+Trained `LiquidAI/LFM3-1.7B` from the v2 checkpoint with full-parameter BF16, CPU-offloaded AdamW, frozen base-model KL reference, and **3,456 on-policy rollouts** over 6 rounds. Training used eligible `oolong-synth` validation rows (`spam` + `trec_coarse`, context ≤65,536 tokens) with 2× sampling for `MONTH_YEAR`, `DATE`, and `COMPARISON`; the test split was held out for evaluation.
+
+| Held-out evaluation | Base | ZeroRLM v3 | Delta |
+| :--- | ---: | ---: | ---: |
+| `oolong-synth` test `n=300`, Turn-1 official score | `0.5325` | **`0.6418`** | **`+10.93 pts`** |
+| `oolong-synth` test `n=300`, Turn-1 exact | `52.00%` (156/300) | **`62.00%`** (186/300) | **`+10.00 pts`** |
+| `oolong-synth` test `n=300`, Turn-2 official score | `0.6558` | **`0.7295`** | **`+7.37 pts`** |
+| `oolong-synth` test `n=300`, Turn-2 exact | `64.33%` (193/300) | **`70.67%`** (212/300) | **`+6.34 pts`** |
+| `evalplus/mbppplus` test, all 378 | `70.11%` (265/378) | **`70.11%`** (265/378) | `0.00 pts` |
+
+Turn-2 retries isolated REPL execution/format failures with their traceback; it did not retry incorrect executable answers. On the exact v2 `n=144` test subset, v3 scored `0.5760` official / `56.25%` exact on Turn-1 and `0.6663` / `65.28%` on Turn-2. The 300-task exact-rate standard error is approximately ±2.8 percentage points. The run took `3,145.95s` and cost **`$3.75`**; its checkpoint is `zerorlm-artifacts:/artifacts/lfm3-1.7b-zerorlm-oolong-v3`.
+
 ## Verified Official Public Benchmark Results (`ZeroRLM v2`, H100 SXM5)
 
 Trained `LiquidAI/LFM3-1.7B` (**full-parameter BF16**, persistent CPU-offloaded `AdamW`, **30 optimizer steps**, group-intact `SAPO (τ+=1.0, τ-=1.05)` + Dr. GRPO constant-length denominator + frozen ref `k3` KL `β=0.01`, `enable_prefix_caching=False`, `enforce_eager=True`) strictly on **`oolongbench/oolong-synth` `validation`** (`spam`, `trec_coarse`) and evaluated on **strictly disjoint cross-domain `test`** (8 unseen datasets) + **all `378` `evalplus/mbppplus`** problems:
@@ -30,7 +44,7 @@ Trained `LiquidAI/LFM3-1.7B` (**full-parameter BF16**, persistent CPU-offloaded 
 | **`ZeroRLM v2` Official Probe (`oolong` + `MBPP+`)** | **`H100 SXM5`**, `vllm==0.35.0` eager | Caught `DATE`/`COMPARISON` scorer bugs + `think=off` EOS break | `$0.4724` |
 | **`ZeroRLM v2` Full-Param RLVR (`oolong` + `MBPP+`)** | **`H100 SXM5`**, `30` steps, `1,440` rollouts | **`+3.26 pts` OOLONG, `-6.94 pts` trunc, `+0.79 pts` MBPP+** | **`$1.3997`** |
 
-Total cumulative live session spend (including all failed debug probes & `triton-cache-loader` live repros): **`~$3.23`** out of `$489.94` (**`~$486.71` / `99.3%` intact**).
+Total cumulative live session spend (including v3 and all failed debug probes & `triton-cache-loader` live repros): **`~$6.98`** out of `$489.94` (**`~$482.96` / `98.6%` intact**).
 
 ## Local Verification & Report Regeneration (`$0.00`)
 
@@ -47,6 +61,7 @@ modal run zerorlm/inregion_pipe_bench.py
 modal run zerorlm/lfm3_rlm_bench.py
 modal run zerorlm/oolong_rlvr.py --mode probe --out results/oolong_v2_probe.json
 modal run zerorlm/oolong_rlvr.py --mode train --enable-thinking --out results/oolong_v2_train.json
+modal run zerorlm/oolong_rlvr_v3.py
 ```
 
 *(Note: `triton-cache-loader==0.1.1` fixed fork-safety and `triton==3.8.0` `CacheManager` subclass checks and is live on PyPI; Bug #3 — `ir.module` passed to `put()` during autotuning — is tracked for `v0.1.2`. `SGLang` merged `Lfm3ForCausalLM` on `main` / `lmsysorg/sglang:dev-lfm3`, not yet on PyPI.)*

@@ -146,6 +146,15 @@ class TestOolongScorer(unittest.TestCase):
         self.assertFalse(ex)
         self.assertEqual(score_oolong_answer("Date: 06/29/2023", "datetime.date(2023, 6, 29)", "ANSWER_TYPE.DATE"), (1.0, True))
         self.assertEqual(score_oolong_answer("2023-06-29", "datetime.date(2023, 6, 29)", "ANSWER_TYPE.DATE"), (1.0, True))
+        for pred in ("February 2022", "Feb 2022", "Month/Year: Feb, 2022", "02/2022", "2022-02"):
+            self.assertEqual(
+                score_oolong_answer(pred, "['February 2022']", "ANSWER_TYPE.MONTH_YEAR"),
+                (1.0, True),
+            )
+        self.assertEqual(
+            score_oolong_answer("March 2022", "['February 2022']", "ANSWER_TYPE.MONTH_YEAR"),
+            (0.0, False),
+        )
         self.assertEqual(
             score_oolong_answer("Answer: A is less common than B", "less common than", "ANSWER_TYPE.COMPARISON"),
             (1.0, True),

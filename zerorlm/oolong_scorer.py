@@ -39,13 +39,42 @@ def parse_oolong_gold(raw_answer: Any) -> str:
     return s.strip("'\" ")
 
 
+MONTH_IDX = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+}
+
+
 def _norm_text(s: str) -> str:
     t = str(s or "").strip().lower()
-    # Strip common Oolong wrappers like "Label: spam", "User: 76063", "Answer: 5"
-    t = re.sub(r"^(?:label|user|answer|date|result|final answer)\s*:\s*", "", t).strip()
+    # Strip common Oolong wrappers like "Label: spam", "User: 76063", "Answer: 5", "Month: Feb 2022"
+    t = re.sub(r"^(?:label|user|answer|date|month(?:/year|\s+and\s+year|\s+year)?|result|final answer)\s*:\s*", "", t).strip()
     t = t.strip("[]'\"`., ")
     t = re.sub(r"\s+", " ", t)
     return t
+
+
+def _norm_month_year(s: str) -> str:
+    t = str(s or "").strip()
+    m_py = re.search(r"date\(\s*(\d{4})\s*,\s*(\d{1,2})\s*,\s*\d{1,2}\s*\)", t)
+    if m_py:
+        return f"{int(m_py.group(1)):04d}-{int(m_py.group(2)):02d}"
+    tn = _norm_text(t)
+    # "February 2022" / "Feb 2022" / "Feb, 2022" / "February of 2022"
+    m_mon = re.search(r"\b([a-z]{3,9})(?:\s+of)?,?\s+(\d{4})\b", tn)
+    if m_mon:
+        mon_name = MONTH_MAP.get(m_mon.group(1)[:3], m_mon.group(1))
+        if mon_name in MONTH_IDX:
+            return f"{int(m_mon.group(2)):04d}-{MONTH_IDX[mon_name]:02d}"
+    # "2022-02" / "2022/02" / "2022-02-14"
+    m_iso = re.search(r"\b(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?\b", tn)
+    if m_iso and 1 <= int(m_iso.group(2)) <= 12:
+        return f"{int(m_iso.group(1)):04d}-{int(m_iso.group(2)):02d}"
+    # "02/2022" / "2-2022"
+    m_my = re.search(r"\b(\d{1,2})[-/](\d{4})\b", tn)
+    if m_my and 1 <= int(m_my.group(1)) <= 12:
+        return f"{int(m_my.group(2)):04d}-{int(m_my.group(1)):02d}"
+    return tn
 
 
 def _norm_date(s: str) -> str:
@@ -122,6 +151,10 @@ def score_oolong_answer(pred: str, raw_gold: Any, answer_type: str) -> Tuple[flo
 
     if "DATE" in atype:
         ok = _norm_date(p_raw) == _norm_date(gold)
+        return (1.0 if ok else 0.0), ok
+
+    if "MONTH_YEAR" in atype or "MONTH" in atype:
+        ok = _norm_month_year(p_raw) == _norm_month_year(gold)
         return (1.0 if ok else 0.0), ok
 
     if "COMPARISON" in atype:
